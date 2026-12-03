@@ -1,0 +1,17 @@
+[{
+  "id": "fictional-rehearsal-001",
+  "sport_key": "basketball_nba",
+  "home_team": "Harbor Owls",
+  "away_team": "Valley Foxes",
+  "bookmakers": [{
+    "key": "fictional_book",
+    "title": "Fictional Book",
+    "markets": [{
+      "key": "h2h",
+      "outcomes": [
+        {"name": "Harbor Owls", "price": -120},
+        {"name": "Valley Foxes", "price": 105}
+      ]
+    }]
+  }]
+}]
