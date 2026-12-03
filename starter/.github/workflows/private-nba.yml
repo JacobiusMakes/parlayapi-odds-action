@@ -1,0 +1,41 @@
+name: Private odds analysis
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Fetch for this private project
+        id: odds
+        uses: JacobiusMakes/parlayapi-odds-action@cf8822814394cbc7bd6ff42b33fbbbcadb4b6c6a # v2.0.0
+        with:
+          api_key: ${{ secrets.PARLAY_API_KEY }}
+          sport: basketball_nba
+          markets: h2h
+
+      - name: Run your internal model
+        env:
+          ODDS_FILE: ${{ steps.odds.outputs.file }}
+        run: python3 analysis.py "$ODDS_FILE"
+
+      - name: Remove the input after analysis
+        if: always() && steps.odds.outputs.file != ''
+        env:
+          ODDS_FILE: ${{ steps.odds.outputs.file }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          source = Path(os.environ["ODDS_FILE"])
+          source.unlink(missing_ok=True)
+          source.parent.rmdir()
+          PY

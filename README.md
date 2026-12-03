@@ -7,9 +7,15 @@ Bring [ParlayAPI](https://parlay-api.com) odds into a private model or internal 
 
 v2 requires a **private GitHub.com repository** and your own ParlayAPI account key. Public repositories, organization-internal repositories and unverifiable visibility are refused before any ParlayAPI request. The composite action uses Python 3.10+ and its standard library on Linux or macOS. It has no package install step.
 
+## Rehearse a private NBA workflow
+
+[Download the starter ZIP](https://github.com/JacobiusMakes/parlayapi-odds-action/releases/download/private-ci-starter-v1/private-nba-starter.zip) or [browse its source](starter/). Unzip it and run `python3 analysis.py fictional-nba.json` from the extracted directory. The expected output is `ready`. The fictional fixture and analyzer run locally with Python 3.10+ and require no account.
+
+The bundle includes the manual workflow, analyzer and instructions for a private research repository. To inspect a current public sample before setting up that repository, [run the browser preview](https://jacobiusmakes.github.io/parlayapi-collections/).
+
 ## Quick start: private analysis
 
-Create a private repository, get your own key at [signup](https://parlay-api.com/signup), and save it as a repository secret named `PARLAY_API_KEY`. Add a model script that accepts a local JSON path. Keep its diagnostics and results private; it must not print or republish the input data.
+Create a private repository, get your own key at [signup](https://parlay-api.com/signup), and save it as a repository secret named `PARLAY_API_KEY`. Copy the files from the starter into the root of your private repository, including its hidden `.github/workflows` directory, or supply a model script that accepts a local JSON path. Keep its diagnostics and results private; it must not print or republish the input data.
 
 ```yaml
 name: Private odds analysis
@@ -33,7 +39,7 @@ jobs:
         uses: JacobiusMakes/parlayapi-odds-action@v2
         with:
           api_key: ${{ secrets.PARLAY_API_KEY }}
-          sport: baseball_mlb
+          sport: basketball_nba
           markets: h2h
 
       - name: Run your internal model
@@ -55,7 +61,7 @@ jobs:
           PY
 ```
 
-`analysis.py` is your own model, not included with the action. Read the JSON locally with `json.load`; an empty array is a valid response and should be handled without inventing missing data. For reproducible workflows, pin a reviewed v2 release commit rather than a moving major-version tag. When adding a schedule, calculate its workload using the [current pricing and credit rules](https://parlay-api.com/pricing), including the selected markets and regions.
+The starter includes a working `analysis.py` that checks for both named teams with American prices in one bookmaker’s NBA moneyline market. You can replace it with your own model. Read the JSON locally with `json.load`; an empty array is a valid response and should be handled without inventing missing data. For reproducible workflows, pin a reviewed v2 release commit rather than a moving major-version tag. When adding a schedule, calculate its workload using the [current pricing and credit rules](https://parlay-api.com/pricing), including the selected markets and regions.
 
 ## Data use and limits of the guard
 
