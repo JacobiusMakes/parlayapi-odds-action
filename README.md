@@ -7,6 +7,8 @@ Bring [ParlayAPI](https://parlay-api.com) odds into a private model or internal 
 
 v2 requires a **private GitHub.com repository** and your own ParlayAPI account key. Public repositories, organization-internal repositories and unverifiable visibility are refused before any ParlayAPI request. The composite action uses Python 3.10+ and its standard library on Linux or macOS. It has no package install step.
 
+[Can two CSV rows price both teams?](docs/nba-moneyline-csv.md) Compare five fictional NBA inputs through the exporter and see why two identical CSVs can produce different decisions from the original JSON.
+
 ## Rehearse a private NBA workflow
 
 [Download the starter ZIP](https://github.com/JacobiusMakes/parlayapi-odds-action/releases/download/private-ci-starter-v1/private-nba-starter.zip) or [browse its source](starter/). Unzip it and run `python3 analysis.py fictional-nba.json` from the extracted directory. The expected output is `ready`. The fictional fixture and analyzer run locally with Python 3.10+ and require no account.
@@ -122,7 +124,7 @@ Move your workflow to a private repository before selecting v2. Change `output: 
 python3 -m unittest discover -s tests -v
 ```
 
-Tests cover request ordering and token separation, refusal before odds access, redirects, timeouts, malformed/oversized responses, input injection, file boundaries and modes, source nulls/zero points, cleanup and log secrecy. Fixtures are explicitly unit data with no real market quotes. The public repository's workflow runs these tests only; it makes no live odds requests and uses no API secret.
+Tests cover request ordering and token separation, refusal before odds access, redirects, timeouts, malformed/oversized responses, input injection, file boundaries and modes, source nulls/zero points, cleanup and log secrecy. Fixtures are explicitly unit data with no real market quotes. The public repository's workflow runs the tests and publishes the fictional replay table in its job summary. Both run without an odds request or API key.
 
 ## Software license
 

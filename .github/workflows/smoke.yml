@@ -19,3 +19,5 @@ jobs:
           persist-credentials: false
       - name: Test without credentials or API calls
         run: python3 -m unittest discover -s tests -v
+      - name: Show the fictional NBA moneyline replay
+        run: python3 -m examples.moneyline_replay >> "$GITHUB_STEP_SUMMARY"
