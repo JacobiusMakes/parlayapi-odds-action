@@ -3,6 +3,14 @@
 [![Offline unit tests](https://github.com/JacobiusMakes/parlayapi-odds-action/actions/workflows/smoke.yml/badge.svg)](https://github.com/JacobiusMakes/parlayapi-odds-action/actions/workflows/smoke.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+**ParlayAPI account:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)).
+
+**First command**, from a clone, no key needed (fictional data):
+
+```sh
+python3 starter/analysis.py starter/fictional-nba.json
+```
+
 Bring [ParlayAPI](https://parlay-api.com) odds into a private model or internal research workflow. This action verifies the caller repository through GitHub, then writes JSON or CSV into a protected runner temporary directory outside your checkout. It prints no prices, teams, response bodies or credentials.
 
 v2 requires a **private GitHub.com repository** and your own ParlayAPI account key. Public repositories, organization-internal repositories and unverifiable visibility are refused before any ParlayAPI request. The composite action uses Python 3.10+ and its standard library on Linux or macOS. It has no package install step.
