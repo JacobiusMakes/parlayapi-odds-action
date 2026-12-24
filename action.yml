@@ -11,7 +11,7 @@ inputs:
     description: "Your own ParlayAPI account key, supplied from repository secrets."
     required: true
   sport:
-    description: "Sport key from https://parlay-api.com/v1/sports, for example baseball_mlb."
+    description: "Sport key from https://parlay-api.com/v1/sports, for example basketball_nba."
     required: true
   regions:
     description: "Comma-separated regions: us, us2, uk, eu, fr, au, ca, mx, latam, br, asia."

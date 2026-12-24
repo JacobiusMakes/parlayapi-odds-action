@@ -86,7 +86,7 @@ Only use trusted workflows and runners. Unix modes restrict other users, not oth
 | Input | Required | Default | Accepted values |
 | --- | --- | --- | --- |
 | `api_key` | yes | | Own ParlayAPI key from a repository secret; no whitespace or control characters. |
-| `sport` | yes | | Lowercase underscore-separated key from the [sports catalogue](https://parlay-api.com/v1/sports), for example `baseball_mlb`. |
+| `sport` | yes | | Lowercase underscore-separated key from the [sports catalogue](https://parlay-api.com/v1/sports), for example `basketball_nba`. |
 | `regions` | no | `us` | Comma-separated `us`, `us2`, `uk`, `eu`, `fr`, `au`, `ca`, `mx`, `latam`, `br`, `asia`; no spaces or duplicates. |
 | `markets` | no | `h2h` | Comma-separated `h2h`, `spreads`, `totals`; no spaces or duplicates. |
 | `odds_format` | no | `american` | `american` or `decimal`. |
