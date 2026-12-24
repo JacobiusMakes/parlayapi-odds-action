@@ -31,6 +31,7 @@ CSV_FIELDS = (
 
 # Fixed advice per ParlayAPI status. The response body is never read or printed.
 ODDS_STATUS_HINTS = {
+    400: "Usually the sport key was not recognized. Check it in the sports catalogue.",
     401: "The key was not accepted. Check the PARLAY_API_KEY secret.",
     402: "Check billing on your ParlayAPI dashboard.",
     403: "Usually the month's credits are used up, and retrying will not help. "
@@ -209,8 +210,10 @@ def validate_events(events, config):
         text_fields(event, ("id", "sport_key", "home_team", "away_team"))
         if event.get("commence_time") is not None and not isinstance(event["commence_time"], str):
             invalid()
-        # A group key such as tennis_atp answers with its tournament keys (tennis_atp_...).
-        if not (event["sport_key"] == config["sport"] or event["sport_key"].startswith(config["sport"] + "_")) \
+        # A tennis or golf group key such as tennis_atp answers with its tournament keys (tennis_atp_...).
+        grouped = config["sport"].startswith(("tennis_", "golf_")) \
+            and event["sport_key"].startswith(config["sport"] + "_")
+        if not (event["sport_key"] == config["sport"] or grouped) \
                 or not isinstance(event.get("bookmakers"), list):
             invalid()
         for book in event["bookmakers"]:

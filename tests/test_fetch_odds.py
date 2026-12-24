@@ -188,7 +188,7 @@ class ActionTests(unittest.TestCase):
         self.assertEqual(list(Path(self.env["ODDS_RUNNER_TEMP"]).iterdir()), [])
 
     def test_odds_status_advice_is_fixed_text_and_names_the_cause(self):
-        for status, words in ((401, "PARLAY_API_KEY"), (403, "credits are used up"), (429, "Wait"),
+        for status, words in ((400, "sports catalogue"), (401, "PARLAY_API_KEY"), (403, "credits are used up"), (429, "Wait"),
                               (503, "retry manually")):
             with self.subTest(status=status):
                 failure = HTTPError("https://parlay-api.com/", status, KEY, {}, io.BytesIO(b"PROVIDER_BODY_CANARY"))
@@ -208,6 +208,11 @@ class ActionTests(unittest.TestCase):
                 events[0]["sport_key"] = returned
                 code, _, _, _ = self.invoke(events=events, overrides={"PARLAY_SPORT": "tennis_atp"})
                 self.assertEqual(code, expected)
+        # Outside tennis and golf a longer key is a different competition.
+        events = copy.deepcopy(EVENTS)
+        events[0]["sport_key"] = "table_tennis_tt_cup_women"
+        code, _, _, _ = self.invoke(events=events, overrides={"PARLAY_SPORT": "table_tennis_tt_cup"})
+        self.assertEqual(code, 1)
 
     def test_unknown_commence_time_stays_unknown(self):
         for missing in (True, False):

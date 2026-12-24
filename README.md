@@ -75,7 +75,7 @@ jobs:
           PY
 ```
 
-**No games, no error.** A sport with nothing coming up (out of season or on a break) gives a successful step with `event_count` `0` and an empty array. A misspelled league key looks the same, and unknown sport keys are still charged, so check the key in the [sports catalogue](https://parlay-api.com/v1/sports) if you expected games.
+**No games, no error.** A sport with nothing coming up (out of season or on a break) gives a successful step with `event_count` `0` and an empty array. A misspelled league after a correct sport prefix, such as `basketball_nbaa`, looks the same and is still charged, so check the key in the [sports catalogue](https://parlay-api.com/v1/sports) if you expected games. A misspelled sport prefix, such as `basketbal_nba`, fails the step with HTTP 400.
 
 The starter includes a working `analysis.py` that checks for both named teams with American prices in one bookmaker’s NBA moneyline market. You can replace it with your own model. Read the JSON locally with `json.load`; an empty array is a valid response and should be handled without inventing missing data. For reproducible workflows, pin a reviewed v2 release commit rather than a moving major-version tag. When adding a schedule, calculate its workload using the [current pricing and credit rules](https://parlay-api.com/pricing), including the selected markets and regions.
 
@@ -92,7 +92,7 @@ Only use trusted workflows and runners. Unix modes restrict other users, not oth
 | Input | Required | Default | Accepted values |
 | --- | --- | --- | --- |
 | `api_key` | yes | | Own ParlayAPI key from a repository secret; no whitespace or control characters. |
-| `sport` | yes | | One key with an underscore from the [sports catalogue](https://parlay-api.com/v1/sports), for example `basketball_nba`, `americanfootball_nfl`, `icehockey_nhl` or `mma_mixed_martial_arts`. Short names such as `nba`, `mma` or `tennis` are refused. Tennis group and tournament keys such as `tennis_atp` can answer with more specific keys; v2.0.0 rejects that answer after the request has been made, so expect tennis to fail on `@v2`. |
+| `sport` | yes | | One key with an underscore from the [sports catalogue](https://parlay-api.com/v1/sports), for example `basketball_nba`, `americanfootball_nfl`, `icehockey_nhl` or `mma_mixed_martial_arts`. Short names such as `nba`, `mma` or `tennis` are refused, and so is the one catalogue key with a triple underscore, `hockey_usa___american_hockey_league`. Tennis group and tournament keys such as `tennis_atp` can answer with more specific keys; v2.0.0 rejects that answer after the request has been made, so a tennis group key can fail on `@v2`. |
 | `regions` | no | `us` | Comma-separated `us`, `us2`, `uk`, `eu`, `fr`, `au`, `ca`, `mx`, `latam`, `br`, `asia`; no spaces or duplicates. |
 | `markets` | no | `h2h` | Comma-separated `h2h`, `spreads`, `totals`; no spaces or duplicates. |
 | `odds_format` | no | `american` | `american` or `decimal`. |
@@ -128,6 +128,7 @@ Missing/null prices, points and timestamps are empty cells. A supplied point of 
 
 | ParlayAPI status | What it usually means | What to do |
 | --- | --- | --- |
+| 400 | The sport key was not recognized. | Check `sport` in the [sports catalogue](https://parlay-api.com/v1/sports). |
 | 401 | The key was not accepted. | Check the `PARLAY_API_KEY` secret. |
 | 402 | Billing needs attention. | Check your ParlayAPI dashboard. |
 | 403 | The month's credits are used up (`OUT_OF_USAGE_CREDITS`). | Retrying will not help. Wait for the monthly reset or [change plan](https://parlay-api.com/pricing). |
