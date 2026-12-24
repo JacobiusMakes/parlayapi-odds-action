@@ -5,7 +5,7 @@
 
 **ParlayAPI account:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)).
 
-**First command**, no key needed (fictional data). It prints `ready`, which means at least one bookmaker in the file prices both NBA teams (otherwise `incomplete`, or `empty` when there are no games):
+**First command**, no key needed (fictional data). It prints `ready`, which means at least one bookmaker in the file has a moneyline for both NBA teams (otherwise `incomplete`, or `empty` when there are no games):
 
 ```sh
 git clone https://github.com/JacobiusMakes/parlayapi-odds-action.git
