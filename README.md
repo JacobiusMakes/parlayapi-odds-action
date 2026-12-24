@@ -5,11 +5,15 @@
 
 **ParlayAPI account:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)).
 
-**First command**, from a clone, no key needed (fictional data):
+**First command**, no key needed (fictional data). It prints `ready`:
 
 ```sh
+git clone https://github.com/JacobiusMakes/parlayapi-odds-action.git
+cd parlayapi-odds-action
 python3 starter/analysis.py starter/fictional-nba.json
 ```
+
+**What one run costs:** 1 credit for each market in each region, so the defaults (`h2h`, `us`) cost 1 and `h2h,spreads,totals` in `us` costs 3. An hourly NBA moneyline run is about 720 credits in 30 days.
 
 Bring [ParlayAPI](https://parlay-api.com) odds into a private model or internal research workflow. This action verifies the caller repository through GitHub, then writes JSON or CSV into a protected runner temporary directory outside your checkout. It prints no prices, teams, response bodies or credentials.
 
@@ -40,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
@@ -71,6 +75,8 @@ jobs:
           PY
 ```
 
+**No games, no error.** A sport with nothing coming up (out of season or on a break) gives a successful step with `event_count` `0` and an empty array. A misspelled league key looks the same, and unknown sport keys are still charged, so check the key in the [sports catalogue](https://parlay-api.com/v1/sports) if you expected games.
+
 The starter includes a working `analysis.py` that checks for both named teams with American prices in one bookmaker’s NBA moneyline market. You can replace it with your own model. Read the JSON locally with `json.load`; an empty array is a valid response and should be handled without inventing missing data. For reproducible workflows, pin a reviewed v2 release commit rather than a moving major-version tag. When adding a schedule, calculate its workload using the [current pricing and credit rules](https://parlay-api.com/pricing), including the selected markets and regions.
 
 ## Data use and limits of the guard
@@ -86,7 +92,7 @@ Only use trusted workflows and runners. Unix modes restrict other users, not oth
 | Input | Required | Default | Accepted values |
 | --- | --- | --- | --- |
 | `api_key` | yes | | Own ParlayAPI key from a repository secret; no whitespace or control characters. |
-| `sport` | yes | | Lowercase underscore-separated key from the [sports catalogue](https://parlay-api.com/v1/sports), for example `basketball_nba`. |
+| `sport` | yes | | One key with an underscore from the [sports catalogue](https://parlay-api.com/v1/sports), for example `basketball_nba`, `americanfootball_nfl`, `icehockey_nhl` or `mma_mixed_martial_arts`. Short names such as `nba`, `mma` or `tennis` are refused. Tennis group and tournament keys such as `tennis_atp` can answer with more specific keys; v2.0.0 rejects that answer after the request has been made, so expect tennis to fail on `@v2`. |
 | `regions` | no | `us` | Comma-separated `us`, `us2`, `uk`, `eu`, `fr`, `au`, `ca`, `mx`, `latam`, `br`, `asia`; no spaces or duplicates. |
 | `markets` | no | `h2h` | Comma-separated `h2h`, `spreads`, `totals`; no spaces or duplicates. |
 | `odds_format` | no | `american` | `american` or `decimal`. |
@@ -117,8 +123,18 @@ Missing/null prices, points and timestamps are empty cells. A supplied point of 
 - Verification requires HTTP 200 from `https://api.github.com/repos/{caller}` with the exact caller `full_name`, boolean `private: true` and `visibility: "private"`. Public, internal, missing/malformed data, authentication errors and timeouts all stop before the odds request. The workflow token is used only for GitHub; the ParlayAPI key is used only for ParlayAPI.
 - The data request uses `https://parlay-api.com/v1/sports/{sport}/odds`, the validated query inputs, `dateFormat=iso` and an `X-API-Key` header. It never sends the key in the URL. It requests the endpoint's default upcoming-event scope.
 - Both requests refuse redirects, make no automatic retries and ignore environment proxy/base-URL overrides. Each has a 30-second total deadline. GitHub metadata is capped at 512 KiB; odds responses and expanded CSV output are capped at 8 MiB each.
-- Errors report a fixed explanation and, when available, HTTP status. Provider messages, body excerpts, request IDs and secrets are intentionally excluded from logs. For 401/403, check the relevant credential and repository access. For 429, reduce workload before retrying manually. For 5xx/timeouts, retry later. Oversized responses require a narrower request or another appropriately scoped private integration.
+- Errors report a fixed explanation and, when available, HTTP status. Provider messages, body excerpts, request IDs and secrets are intentionally excluded from logs. The log line names who answered, GitHub or ParlayAPI; use the table below. Oversized responses require a narrower request or another appropriately scoped private integration.
 - Failed validation or a failed request produces no data file or success output. Partial file-writing failures remove the newly created private directory.
+
+| ParlayAPI status | What it usually means | What to do |
+| --- | --- | --- |
+| 401 | The key was not accepted. | Check the `PARLAY_API_KEY` secret. |
+| 402 | Billing needs attention. | Check your ParlayAPI dashboard. |
+| 403 | The month's credits are used up (`OUT_OF_USAGE_CREDITS`). | Retrying will not help. Wait for the monthly reset or [change plan](https://parlay-api.com/pricing). |
+| 429 | Too many requests in a short time. | Wait, then run less often. |
+| 5xx or timeout | Temporary failure. | Retry later. |
+
+A GitHub verification error means the workflow token or repository access is the problem, not your ParlayAPI key.
 
 ## Migrating from v1
 
