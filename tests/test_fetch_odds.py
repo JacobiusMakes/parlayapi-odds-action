@@ -187,6 +187,28 @@ class ActionTests(unittest.TestCase):
         self.assertEqual((code, len(calls), outputs), (1, 2, {}))
         self.assertEqual(list(Path(self.env["ODDS_RUNNER_TEMP"]).iterdir()), [])
 
+    def test_odds_status_advice_is_fixed_text_and_names_the_cause(self):
+        for status, words in ((401, "PARLAY_API_KEY"), (403, "credits are used up"), (429, "Wait"),
+                              (503, "retry manually")):
+            with self.subTest(status=status):
+                failure = HTTPError("https://parlay-api.com/", status, KEY, {}, io.BytesIO(b"PROVIDER_BODY_CANARY"))
+                _, _, _, logs = self.invoke(failure=failure, fail_at=1)
+                self.assertIn("HTTP " + str(status), logs)
+                self.assertIn(words, logs)
+                self.assertNotIn("PROVIDER_BODY_CANARY", logs)
+        failure = HTTPError("https://api.github.com/", 403, KEY, {}, io.BytesIO(b""))
+        _, _, _, logs = self.invoke(failure=failure)
+        self.assertNotIn("credits", logs)
+
+    def test_group_key_accepts_its_tournaments_and_nothing_else(self):
+        for returned, expected in (("tennis_atp_unit_open", 0), ("tennis_atp", 0),
+                                   ("tennis_atpx", 1), ("tennis", 1), ("tennis_wta_unit_open", 1)):
+            with self.subTest(returned=returned):
+                events = copy.deepcopy(EVENTS)
+                events[0]["sport_key"] = returned
+                code, _, _, _ = self.invoke(events=events, overrides={"PARLAY_SPORT": "tennis_atp"})
+                self.assertEqual(code, expected)
+
     def test_unknown_commence_time_stays_unknown(self):
         for missing in (True, False):
             events = copy.deepcopy(EVENTS)
