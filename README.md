@@ -21,6 +21,8 @@ v2 requires a **private GitHub.com repository** and your own ParlayAPI account k
 
 [Can two CSV rows price both teams?](docs/nba-moneyline-csv.md) Compare five fictional NBA inputs through the exporter and see why two identical CSVs can produce different decisions from the original JSON.
 
+**Want to keep 200 credits for game day?** [Try the private NBA workflow with a balance check](examples/credit-reserve/). Rehearse three balances without a key, then skip the odds call when the next request would cross your reserve.
+
 ## Rehearse a private NBA workflow
 
 [Download the starter ZIP](https://github.com/JacobiusMakes/parlayapi-odds-action/releases/download/private-ci-starter-v1/private-nba-starter.zip) or [browse its source](starter/). Unzip it and run `python3 analysis.py fictional-nba.json` from the extracted directory. The expected output is `ready`. The fictional fixture and analyzer run locally with Python 3.10+ and require no account.
