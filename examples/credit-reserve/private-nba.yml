@@ -1,0 +1,55 @@
+name: NBA with a credit reserve
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-nba-credit-reserve
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Check private repository and usage
+        id: budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARLAY_API_KEY: ${{ secrets.PARLAY_API_KEY }}
+        run: python3 -I reserve.py --check
+
+      - name: Fetch for this private project
+        if: steps.budget.outputs.decision == 'fetch'
+        id: odds
+        uses: JacobiusMakes/parlayapi-odds-action@cf8822814394cbc7bd6ff42b33fbbbcadb4b6c6a # v2.0.0
+        with:
+          api_key: ${{ secrets.PARLAY_API_KEY }}
+          sport: basketball_nba
+          markets: h2h
+          regions: us
+
+      - name: Run your internal model
+        if: steps.odds.outcome == 'success' && steps.odds.outputs.file != ''
+        env:
+          ODDS_FILE: ${{ steps.odds.outputs.file }}
+        run: python3 -I analysis.py "$ODDS_FILE"
+
+      - name: Remove the input after analysis
+        if: always() && steps.odds.outputs.file != ''
+        env:
+          ODDS_FILE: ${{ steps.odds.outputs.file }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          source = Path(os.environ["ODDS_FILE"])
+          source.unlink(missing_ok=True)
+          source.parent.rmdir()
+          PY
